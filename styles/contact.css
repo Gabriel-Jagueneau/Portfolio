@@ -24,12 +24,7 @@
         display: flex;
         flex-direction: column;
         gap: 24px;
-        background: var(--glass-bg);
-        border: 1px solid var(--glass-border);
-        backdrop-filter: var(--glass-blur);
-        -webkit-backdrop-filter: var(--glass-blur);
-        box-shadow: var(--shadow-md);
-        border-radius: var(--radius-lg);
+        border-radius: 24px;
         padding: 32px;
         width: 100%;
         max-width: 960px;
@@ -105,32 +100,10 @@
                 align-items: center;
                 gap: 8px;
                 padding: 8px 14px;
-                border-radius: 12px;
-                background: var(--pill-bg);
-                border: 1px solid var(--pill-border);
+                border-radius: 14px;
                 font-size: 13px;
                 color: var(--text-primary);
                 transition: var(--hover-transition);
-
-                &::before {
-                    content: "";
-                    height: 100%;
-                    width: 100%;
-                    opacity: 0.05;
-                    position: absolute;
-                    transition: 0.5s ease;
-                    border-radius: inherit;
-                    left: 0;
-                    pointer-events: none;
-                    background: radial-gradient(500px circle at var(--mouse-x) var(--mouse-y),
-                            aliceblue,
-                            transparent 40%);
-                }
-
-                &>* {
-                    position: relative;
-                    z-index: 2;
-                }
 
                 & .logo {
                     display: flex;
@@ -166,12 +139,7 @@
         flex-wrap: wrap;
         gap: 6px;
         padding: 14px 28px;
-        border-radius: var(--radius-pill);
-        background: var(--glass-bg);
-        border: 1px solid var(--glass-border);
-        backdrop-filter: var(--glass-blur);
-        -webkit-backdrop-filter: var(--glass-blur);
-        box-shadow: var(--shadow-md);
+        border-radius: 9999px;
         font-size: 15px;
         color: var(--text-secondary);
         transition: var(--hover-transition);
@@ -257,35 +225,11 @@
             flex: 0 1 290px;
             min-width: 250px;
             max-width: 310px;
-            border-radius: var(--radius-md);
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
-            box-shadow: var(--shadow-md);
-            transition: var(--hover-transition);
-
-            &::before {
-                content: "";
-                height: 100%;
-                width: 100%;
-                opacity: 0.05;
-                position: absolute;
-                transition: 0.5s ease;
-                border-radius: inherit;
-                left: 0;
-                pointer-events: none;
-                background: radial-gradient(500px circle at var(--mouse-x) var(--mouse-y),
-                        aliceblue,
-                        transparent 40%);
-            }
+            border-radius: 20px;
+            transition: transform 0.28s cubic-bezier(0.22, 1.25, 0.36, 1);
 
             &:hover {
                 transform: var(--hover-scale);
-                border-radius: var(--radius-md-hover);
-                background-color: var(--glass-bg-hover);
-                border-color: var(--glass-border-hover);
-                box-shadow: var(--shadow-lg);
             }
 
             & .links-logo-badge {

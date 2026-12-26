@@ -6,12 +6,20 @@
     scroll-behavior: smooth;
 }
 
+html {
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
 body {
     font-family: 'Space Grotesk', sans-serif;
     color: aliceblue;
     overflow-x: hidden;
-    overflow-y: scroll;
+    width: 100%;
     background-color: rgb(25, 25, 25);
+    scrollbar-width: none;
+    -ms-overflow-style: none;
 }
 
 header {
@@ -25,7 +33,8 @@ header {
 
 section {
     min-height: 100vh;
-    width: 100vw;
+    width: 100%;
+    max-width: 100vw;
 }
 
 footer {
@@ -75,6 +84,7 @@ footer {
 
 #experience .title,
 #projects .title,
+#showcase .title,
 #about .title,
 #contact .title {
     display: flex;

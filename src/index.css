@@ -1,0 +1,204 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@import "../styles/variables.css";
+@import "../styles/base.css" layer(base);
+@import "../styles/preloader.css";
+@import "../styles/home.css" layer(base);
+@import "../styles/mac-ui.css";
+@import "../styles/about.css" layer(base);
+@import "../styles/experience.css" layer(base);
+@import "../styles/projects.css" layer(base);
+@import "../styles/contact.css" layer(base);
+@import "../styles/footer.css" layer(base);
+@import "../styles/animations.css";
+@import "../styles/responsive.css" layer(base);
+
+@keyframes cosmicFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes cosmicLabelIn {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+:root {
+  /* Matched neutral dark charcoal matching the darkened site glass cards over rgb(25, 25, 25) */
+  --site-card-bg: #1e1e1e;
+  --site-card-bg-alpha: rgba(30, 30, 30, 0.84);
+}
+
+/* Unlayered scrollbar hiding for root viewport (macOS Safari/WKWebView, iOS, Android & Windows Chromium/WebView2) */
+html,
+body {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+@layer components {
+  /* Force the 3D tree background strictly behind all scrolling page content
+     so the floating Liquid Glass navbar always refracts/blurs scrolling elements first. */
+  .real-bg {
+    z-index: 0 !important;
+    isolation: isolate;
+  }
+
+  /* Real DOM dimming overlay inside .real-bg so Liquid Glass snapshots (ctx.drawImage)
+     capture the exact same darkened tree brightness as the browser viewport */
+  .tree-dim-veil {
+    position: absolute;
+    inset: 0;
+    background: rgb(25, 25, 25);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+  }
+
+  footer {
+    position: relative;
+    z-index: 11;
+  }
+
+  /* Hide site navbar until user finishes cosmic intro wave sweep (keep layout alive so Liquid Glass initializes cleanly) */
+  body:not(.site-revealed) #navBar {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  body:not(.site-revealed) main,
+  body:not(.site-revealed) footer {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  /* Keep Hero's Liquid Glass buttons completely out of the shared WebGL2 engine until reveal */
+  body:not(.site-revealed) #home .hero-actions {
+    display: none !important;
+  }
+
+  /* After reveal, keep the header purely structural so the 3 Liquid Glass controls float freely */
+  body.site-revealed header.lg-navbar-shell {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: 0 !important;
+    width: auto !important;
+  }
+
+  /* Ensure the card surface stays crisp & legible inside experience cards without blurring the background */
+  #experience .block .cards .card > .bg {
+    background: var(--site-card-bg-alpha);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  /* No backdrop-filter on pills: prevents live WebGL background blur glitches and saves GPU on macOS & Windows */
+  .lg-frosted-pill {
+    background: rgba(18, 20, 26, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* Dedicated full-screen Showcase section featuring the larger interactive 3D MacBook Pro */
+  #showcase.showcase-section {
+    position: relative;
+    min-height: 100vh;
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0px;
+    margin-top: 64px;
+    padding: 380px clamp(20px, 3.5vw, 50px) 48px;
+    overflow: visible;
+  }
+
+  #showcase > .title {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    max-width: 1380px;
+    align-items: center;
+    text-align: center;
+  }
+
+  #showcase .showcase-mac-stage {
+    position: relative;
+    width: min(96vw, 1380px);
+    height: min(82vh, 860px);
+    margin-top: -64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+
+  #showcase .showcase-mac-stage .image-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    z-index: 2;
+  }
+
+  #showcase .showcase-mac-stage .imagur {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  #showcase #macbook-3d {
+    display: block;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+  }
+
+  @media (max-width: 767px) {
+    #showcase.showcase-section {
+      display: none !important;
+    }
+  }
+}

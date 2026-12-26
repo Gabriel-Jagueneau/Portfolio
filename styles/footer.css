@@ -1,165 +1,295 @@
-/* -- footer anim -- */
+/* ── Editorial Studio Footer ── */
 
-#footer {
-    width: 100vw;
+#footer.site-footer {
     position: relative;
-    padding: 1vw;
-    padding-top: 10vh;
+    width: 100vw;
+    padding: 120px clamp(24px, 6vw, 80px) 0;
+    margin-top: 96px;
+    background: linear-gradient(180deg,
+            rgba(25, 25, 25, 0) 0%,
+            rgba(18, 18, 20, 0.55) 18%,
+            rgba(15, 15, 17, 0.96) 36%,
+            rgb(14, 14, 16) 100%);
+    overflow: hidden;
     z-index: 11;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
 
-    & .air {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        height: 100px;
-        background: url(https://1.bp.blogspot.com/-xQUc-TovqDk/XdxogmMqIRI/AAAAAAAACvI/AizpnE509UMGBcTiLJ58BC6iViPYGYQfQCLcBGAsYHQ/s1600/wave.png);
-        background-size: 1000px 100px;
-        filter: brightness(0.20);
-        pointer-events: none;
-    }
+#footer .footer-inner {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 1080px;
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+}
 
-    & .air1 {
-        animation: wave 30s linear infinite;
-        z-index: 4;
-        opacity: 0.8;
-        animation-delay: 0s;
-        bottom: 0;
-        pointer-events: none;
-    }
+#footer .footer-grid {
+    display: grid;
+    grid-template-columns: minmax(240px, 1.8fr) repeat(2, minmax(140px, 1fr));
+    gap: 40px 48px;
+    align-items: start;
+}
 
-    & .air2 {
-        animation: wave2 15s linear infinite;
-        z-index: 3;
-        opacity: 0.5;
-        animation-delay: -5s;
-        bottom: 10px;
-        pointer-events: none;
-    }
+#footer .footer-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 360px;
+}
 
-    & .air3 {
-        animation: wave 30s linear infinite;
-        z-index: 2;
-        opacity: 0.2;
-        animation-delay: -2s;
-        bottom: 15px;
-        pointer-events: none;
-    }
+#footer .footer-logo {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: fit-content;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: #fff;
+}
 
-    & .air4 {
-        animation: wave2 5s linear infinite;
-        z-index: 1;
-        opacity: 0.6;
-        animation-delay: -5s;
-        bottom: 20px;
-        pointer-events: none;
-    }
+#footer .footer-logo-text {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #fff;
+    cursor: pointer;
+}
 
-    & .text {
-        position: relative;
-        font-weight: 600;
-        z-index: 5;
-        color: var(--text-muted);
-    }
+#footer .footer-logo-bar {
+    display: block;
+    width: 100%;
+    height: 3px;
+    border-radius: 9999px;
+    background: var(--brand-gradient);
+    cursor: pointer;
+}
 
-    & .container {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        z-index: 1000;
-        position: fixed;
-        bottom: 0;
-        left: 50%;
-        transform: translateX(-50%) translateY(100px);
-        transition: 0.4s ease;
-        cursor: pointer;
-        pointer-events: auto;
-        opacity: 0;
-        filter: blur(25px);
+#footer .footer-tagline {
+    font-size: 14px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.56);
+    margin: 0;
+}
 
-        & * {
-            cursor: pointer;
-        }
+#footer .footer-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
 
-        & .totop {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            pointer-events: auto;
-            transition: 0.4s ease;
-            margin-bottom: 6px;
+#footer .footer-heading {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.42);
+    margin: 0;
+}
 
-            & svg {
-                width: 62px;
-                height: 62px;
-                cursor: pointer;
-                pointer-events: auto;
-                transition: 0.4s ease;
-                filter: none !important;
-                box-shadow: none !important;
-            }
+#footer .footer-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
 
-            & svg path {
-                fill: url(#portfolio-gradient);
-            }
+#footer .footer-link {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.72);
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
 
-            &:hover svg {
-                transform: scale(1.08);
-                filter: none !important;
-                box-shadow: none !important;
-            }
-        }
+#footer .footer-link:hover {
+    color: #ffffff;
+}
 
-        & .text {
-            font-size: 20px;
-            font-weight: 600;
-            background: var(--brand-gradient-45);
-            background-clip: text;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            cursor: pointer;
-            transition: 0.4s ease;
-        }
-    }
+#footer .footer-link-ext:hover svg {
+    transform: translate(2px, -2px);
+    opacity: 1;
+}
 
-    & .scrolled-bottom {
-        transform: translateX(-50%) translateY(-50px);
+#footer .footer-bottom-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    flex-wrap: wrap;
+}
+
+#footer .footer-copy {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.46);
+}
+
+#footer .footer-rocket-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.82);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(0.22, 1.35, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+#footer .footer-rocket-btn span,
+#footer .footer-rocket-btn svg {
+    cursor: pointer;
+}
+
+#footer .footer-rocket-icon {
+    transition: transform 0.3s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+#footer .footer-rocket-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.22);
+    transform: translateY(-2px);
+}
+
+#footer .footer-rocket-btn:hover .footer-rocket-icon {
+    transform: translateY(-3px) scale(1.06);
+}
+
+#footer .footer-rocket-btn:active {
+    transform: translateY(0) scale(0.97);
+}
+
+#footer .footer-rocket-btn.is-launching .footer-rocket-icon {
+    animation: footer-rocket-blast 0.56s cubic-bezier(0.75, 0, 1, 0.25) forwards;
+    will-change: transform, filter, opacity;
+}
+
+#footer .footer-rocket-btn.is-launching {
+    pointer-events: none;
+}
+
+@keyframes footer-rocket-blast {
+    0% {
+        transform: translateY(0) scale(1);
+        filter: drop-shadow(0 6px 10px rgba(0, 174, 255, 0.55)) blur(0px);
+        -webkit-filter: drop-shadow(0 6px 10px rgba(0, 174, 255, 0.55)) blur(0px);
         opacity: 1;
-        filter: blur(0px);
-        overflow: visible;
+    }
+    100% {
+        transform: translateY(-280px) scale(2.85);
+        filter: drop-shadow(0 20px 30px rgba(0, 174, 255, 0.20)) blur(18px);
+        -webkit-filter: drop-shadow(0 20px 30px rgba(0, 174, 255, 0.20)) blur(18px);
+        opacity: 0;
+    }
+}
 
-        &:hover {
-            opacity: 0.6;
-        }
+/* Monumental translucent Liquid Glass watermark with a much softer horizontal light sweep */
+#footer .footer-watermark {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 12px;
+    padding: 0 2vw;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    user-select: none;
+    pointer-events: none;
+    line-height: 0.82;
+}
+
+#footer .footer-watermark span {
+    font-size: clamp(56px, 15.5vw, 240px);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    padding: 0 0.06em;
+    color: transparent;
+    background-image: linear-gradient(110deg,
+            rgba(255, 255, 255, 0.045) 0%,
+            rgba(255, 255, 255, 0.045) 40%,
+            rgba(255, 255, 255, 0.095) 50%,
+            rgba(255, 255, 255, 0.045) 60%,
+            rgba(255, 255, 255, 0.045) 100%);
+    background-size: 260% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.90) 0%, rgba(0, 0, 0, 0.30) 72%, transparent 100%);
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.90) 0%, rgba(0, 0, 0, 0.30) 72%, transparent 100%);
+    transform: translateY(22%);
+    animation: footer-watermark-shimmer 11s ease-in-out infinite;
+    padding-bottom: 0;
+}
+
+@keyframes footer-watermark-shimmer {
+    0% {
+        background-position: 120% 0;
     }
 
-    & .animating {
-        animation: animate-to-big-1 0.4s forwards linear;
-
-        & .text {
-            opacity: 0;
-            filter: blur(10px);
-        }
+    100% {
+        background-position: -40% 0;
     }
 }
 
 #screen-contour {
     display: flex;
-    position: sticky;
-    z-index: 10;
+    position: fixed;
+    inset: 0;
+    z-index: 9999999;
     pointer-events: none;
 
     & .bottom {
         position: fixed;
-        height: 10vh;
+        height: 11vh;
         width: 100vw;
         bottom: 0;
         left: 0;
-        background-image: linear-gradient(0deg, rgb(25, 25, 25) 10%, transparent);
+        background-image: linear-gradient(0deg, rgba(25, 25, 25, 0.88) 0%, rgba(25, 25, 25, 0.42) 42%, rgba(25, 25, 25, 0.12) 74%, transparent 100%);
         pointer-events: none;
     }
 }
 
+@media (max-width: 720px) {
+    #footer.site-footer {
+        padding: 56px 22px 0;
+    }
 
+    #footer .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 32px 24px;
+    }
+
+    #footer .footer-brand {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #footer .footer-watermark span {
+        animation: none;
+    }
+}

@@ -55,29 +55,22 @@ let isMacInteractive = false;
 
 export function getScreenCenter() {
   const cardsContainer = document.getElementById('cards-spinner') || zone;
-  // Centre exact de l'objet 3D du Mac (châssis + écran complets) et non uniquement l'écran
-  const mac = document.getElementById('imagurrrr') || document.getElementById('macbook-3d') || document.querySelector('.image-container');
-
-  if (mac && cardsContainer) {
-    const macRect = mac.getBoundingClientRect();
-    const containerRect = cardsContainer.getBoundingClientRect();
-    if (macRect.width > 0 && macRect.height > 0 && containerRect.width > 0) {
+  if (cardsContainer) {
+    const rect = cardsContainer.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      // Shifted slightly right to align exactly on the barycenter of the 3D tree
       return {
-        centerX: (macRect.left - containerRect.left) + macRect.width * 0.5,
-        centerY: (macRect.top - containerRect.top) + macRect.height * 0.5
+        centerX: rect.width * 0.62,
+        centerY: rect.height * 0.50
       };
     }
   }
-
-  const baseW = zone ? zone.offsetWidth || 560 : 560;
-  const baseH = zone ? zone.offsetHeight || 350 : 350;
-  return { centerX: baseW * 0.5, centerY: baseH * 0.5 };
+  return { centerX: window.innerWidth * 0.32, centerY: window.innerHeight * 0.50 };
 }
 
 function getBaseOrbitRadius(rectWidth) {
-  const container = document.getElementById('imagurrrr') || document.querySelector('.image-container') || zone;
-  const w = rectWidth || (container ? container.getBoundingClientRect().width : 640);
-  return Math.max(220, Math.min(270, w * 0.36));
+  const w = rectWidth || (zone ? zone.getBoundingClientRect().width : window.innerWidth * 0.52);
+  return Math.max(185, Math.min(255, w * 0.34));
 }
 
 export function setMacInteractiveMode(active) {
@@ -511,3 +504,10 @@ allCards.forEach((el, i) => {
 // Helpers to get screen center at release time
 function centerXSnapshot() { return getScreenCenter().centerX; }
 function centerYSnapshot() { return getScreenCenter().centerY; }
+
+// Auto-initialize orbits immediately so the 4 physics cards orbit the 3D tree on Home
+if (zone && allCards.length > 0) {
+  initializeOrbits();
+  visible = true;
+  startEngine();
+}

@@ -19,12 +19,13 @@
             left: 38px;
             top: -20px;
             bottom: -50px;
-            width: 3px;
+            width: 8px;
+            transform: translateX(-50%);
             border-radius: var(--radius-pill);
-            background: linear-gradient(180deg, rgba(238, 255, 0, 0.75) 0%, rgba(0, 174, 255, 0.75) 45%, rgba(255, 0, 242, 0.5) 90%, transparent 100%);
-            mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
-            -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
-            box-shadow: 0 0 12px rgba(0, 174, 255, 0.3);
+            background: linear-gradient(180deg, rgba(238, 255, 0, 0.88) 0%, rgba(0, 174, 255, 0.90) 48%, rgba(255, 0, 242, 0.78) 90%, transparent 100%);
+            mask-image: linear-gradient(to bottom, black 72%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, black 72%, transparent 100%);
+            box-shadow: 0 0 18px rgba(0, 174, 255, 0.42);
             z-index: 1;
         }
 
@@ -49,44 +50,15 @@
                     width: 76px;
                     flex-shrink: 0;
                     padding: 5px;
-                    background: var(--glass-bg);
-                    border: 1px solid var(--glass-border);
-                    backdrop-filter: var(--glass-blur);
-                    -webkit-backdrop-filter: var(--glass-blur);
-                    border-radius: var(--radius-pill);
+                    border-radius: 9999px;
                     text-align: center;
                     font-weight: 600;
                     font-size: 13px;
                     letter-spacing: 0.02em;
                     color: var(--text-primary);
                     z-index: 2;
-                    box-shadow: var(--shadow-md);
-                    overflow: hidden;
+                    overflow: visible;
                     cursor: default;
-                    transition: var(--hover-transition);
-
-                    &::before {
-                        content: "";
-                        position: absolute;
-                        top: 0;
-                        left: 0;
-                        height: 100%;
-                        width: 100%;
-                        opacity: 0.05;
-                        transition: 0.5s ease;
-                        border-radius: inherit;
-                        pointer-events: none;
-                        background: radial-gradient(500px circle at var(--mouse-x) var(--mouse-y),
-                                aliceblue,
-                                transparent 40%);
-                    }
-
-                    &:hover {
-                        transform: var(--hover-scale);
-                        background-color: var(--glass-bg-hover);
-                        border-color: var(--glass-border-hover);
-                        box-shadow: var(--shadow-lg);
-                    }
                 }
 
                 &::after {
@@ -128,32 +100,13 @@
                     display: flex;
                     flex-direction: column;
                     gap: 10px;
-                    padding: 14px 18px;
-                    background: var(--glass-bg);
-                    border: 1px solid var(--glass-border);
-                    border-radius: var(--radius-md);
-                    backdrop-filter: var(--glass-blur);
-                    -webkit-backdrop-filter: var(--glass-blur);
-                    box-shadow: var(--shadow-md);
-                    overflow: hidden;
-                    transition: var(--hover-transition);
-
-                    &::before {
-                        content: "";
-                        top: 0;
-                        left: 0;
-                        height: 100%;
-                        width: 100%;
-                        opacity: 0.05;
-                        position: absolute;
-                        transition: 0.5s ease;
-                        border-radius: inherit;
-                        left: 0;
-                        pointer-events: none;
-                        background: radial-gradient(500px circle at var(--mouse-x) var(--mouse-y),
-                                aliceblue,
-                                transparent 40%);
-                    }
+                    padding: 4px 0 0;
+                    background: transparent;
+                    border: none;
+                    box-shadow: none;
+                    backdrop-filter: none;
+                    -webkit-backdrop-filter: none;
+                    overflow: visible;
 
                     & .text {
                         font-size: 14.5px;
@@ -209,20 +162,12 @@
                         & .mention {
                             display: inline-flex;
                             align-items: center;
-                            background: var(--pill-bg);
-                            border: 1px solid var(--pill-border);
-                            backdrop-filter: blur(8px);
                             padding: 4px 12px;
-                            border-radius: var(--radius-pill);
+                            border-radius: 9999px;
                             font-size: 11.5px;
                             font-weight: 500;
                             color: var(--text-primary);
-                            transition: 0.25s ease;
-
-                            &:hover {
-                                border-color: var(--pill-border-hover);
-                                background: var(--pill-bg-hover);
-                            }
+                            cursor: default;
                         }
                     }
                 }
@@ -256,19 +201,17 @@
 
         & .formation-card {
             position: relative;
+            isolation: isolate;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             min-height: 230px;
             border-radius: var(--radius-lg);
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
-            box-shadow: var(--shadow-md);
+            background: #0d1016;
+            border: 1px solid rgba(255, 255, 255, 0.08);
             cursor: pointer;
             overflow: hidden;
-            transition: var(--hover-transition);
+            transition: transform 0.3s ease, border-color 0.3s ease;
 
             & .bg {
                 pointer-events: none;
@@ -331,11 +274,7 @@
                     align-items: center;
                     gap: 10px;
                     padding: 6px 12px;
-                    background: var(--pill-bg);
-                    border: 1px solid var(--pill-border);
-                    border-radius: var(--radius-pill);
-                    backdrop-filter: var(--glass-blur);
-                    -webkit-backdrop-filter: var(--glass-blur);
+                    border-radius: 9999px;
 
                     & .school-logo {
                         height: 24px;
@@ -350,30 +289,6 @@
                         letter-spacing: 0.02em;
                     }
                 }
-
-                & .see-website {
-                    padding: 8px;
-                    border-radius: var(--radius-md);
-                    background: var(--pill-bg);
-                    border: 1px solid var(--pill-border);
-                    backdrop-filter: var(--glass-blur);
-                    -webkit-backdrop-filter: var(--glass-blur);
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    transition: 0.3s ease;
-
-                    & .button {
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-
-                        & svg {
-                            stroke: var(--text-primary);
-                            transition: 0.25s ease;
-                        }
-                    }
-                }
             }
 
             & .desc {
@@ -381,18 +296,12 @@
                 z-index: 3;
                 margin: 10px;
                 padding: 12px 14px;
-                border-radius: var(--radius-md);
-                background: var(--glass-bg);
-                border: 1px solid var(--glass-border);
-                backdrop-filter: var(--glass-blur);
-                -webkit-backdrop-filter: var(--glass-blur);
+                border-radius: 18px;
                 display: flex;
                 flex-direction: column;
                 gap: 6px;
-                box-shadow: var(--shadow-md);
                 opacity: 1;
                 transform: none;
-                transition: 0.3s ease;
 
                 & .school-name {
                     font-size: 16px;
@@ -425,36 +334,17 @@
 
         & .diploma-card {
             position: relative;
+            isolation: isolate;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             gap: 14px;
             padding: 18px;
             border-radius: var(--radius-lg);
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
-            box-shadow: var(--shadow-md);
+            background: var(--site-card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.10);
             overflow: hidden;
-            transition: var(--hover-transition);
-
-            &::before {
-                content: "";
-                position: absolute;
-                inset: 0;
-                opacity: 0.04;
-                pointer-events: none;
-                transition: 0.5s ease;
-                background: radial-gradient(400px circle at var(--mouse-x) var(--mouse-y), aliceblue, transparent 40%);
-            }
-
-            &:hover {
-                transform: var(--hover-scale);
-                border-color: var(--glass-border-hover);
-                background-color: var(--glass-bg-hover);
-                box-shadow: var(--shadow-lg);
-            }
+            cursor: default;
 
             & .diploma-top {
                 display: flex;
@@ -474,11 +364,9 @@
                     flex-shrink: 0;
                     font-size: 12px;
                     font-weight: 600;
-                    color: var(--text-secondary);
+                    color: var(--text-primary);
                     padding: 4px 10px;
-                    border-radius: var(--radius-pill);
-                    background: var(--pill-bg);
-                    border: 1px solid var(--pill-border);
+                    border-radius: 9999px;
                 }
             }
 
@@ -499,10 +387,8 @@
                 & .tag {
                     font-size: 11px;
                     font-weight: 500;
-                    padding: 3px 8px;
-                    border-radius: var(--radius-pill);
-                    background: var(--pill-bg);
-                    border: 1px solid var(--pill-border);
+                    padding: 3px 10px;
+                    border-radius: 9999px;
                     color: var(--text-primary);
                 }
             }

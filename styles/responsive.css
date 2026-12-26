@@ -118,7 +118,9 @@
     }
 
     body.site-revealed .webgl-tree-canvas {
-        filter: blur(14px) brightness(0.62);
+        opacity: 1;
+        filter: none;
+        -webkit-filter: none;
         mask-image: none;
         -webkit-mask-image: none;
     }

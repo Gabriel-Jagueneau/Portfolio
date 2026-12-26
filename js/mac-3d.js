@@ -441,7 +441,7 @@ export function drawMacScreenTexture(canvas, onReady) {
   img.onerror = () => {
     // Si l'image n'est pas trouvée, le gradient personnalisé est conservé
   };
-  img.src = 'images/macos-brand-wallpaper.jpg';
+  img.src = 'images/macos-brand-wallpaper.webp';
 
   render();
 }
@@ -1795,11 +1795,6 @@ export function initMac3D() {
     let lastAngle = null;
     function applyScreenRotation(angle) {
       if (!screenMesh) return;
-      const perfTier = (window.getPerfTier ? window.getPerfTier() : (window.__PERF_TIER__ || 'high'));
-      if (perfTier === 'potato' && introComplete && lastAngle !== null && Math.abs(angle - lastAngle) < 0.001) {
-        return;
-      }
-      lastAngle = angle;
 
       const cosA = Math.cos(angle);
       const sinA = Math.sin(angle);
@@ -1849,24 +1844,62 @@ export function initMac3D() {
 
     // 5. Animation mécanique de la charnière : apparition 3D complète + fermeture scroll-driven
     if (screenMesh && threeScene) {
+      const showcaseEl = document.getElementById('showcase');
+
+      function isShowcaseInView() {
+        if (!showcaseEl) {
+          return (window.scrollY || window.pageYOffset || 0) <= window.innerHeight * 1.15;
+        }
+        const rect = showcaseEl.getBoundingClientRect();
+        const vh = window.innerHeight || 900;
+        return rect.top < vh * 1.15 && rect.bottom > -vh * 0.25;
+      }
+
       function getScrollProgress() {
+        if (!showcaseEl) {
+          const scrollY = window.scrollY || window.pageYOffset || 0;
+          return Math.max(0, Math.min(1, scrollY / 350));
+        }
+        // Symmetric scroll-driven hinge:
+        // - Closed before reaching #showcase, smoothly opens as you scroll onto it
+        // - Wide open while #showcase is centered
+        // - Starts closing early as you scroll past toward #contact
         const scrollY = window.scrollY || window.pageYOffset || 0;
-        const scrollDistance = 350; // Fermeture fluide sur les premiers 350px de scroll
-        return Math.max(0, Math.min(1, scrollY / scrollDistance));
+        const vh = window.innerHeight || 900;
+        const showcaseTitleEl = showcaseEl.querySelector('.title');
+        const contactTitleEl = document.querySelector('#contact .title .main') || document.querySelector('#contact .title');
+
+        if (showcaseTitleEl && contactTitleEl) {
+          const titleRect = showcaseTitleEl.getBoundingClientRect();
+          const contactRect = contactTitleEl.getBoundingClientRect();
+
+          // Exact document-space scrollY triggers:
+          // - Start closing when #showcase .title is completely off the top edge (titleRect.bottom <= 0)
+          // - Finish closing when "Get in Touch" is strictly centered vertically (center == vh / 2)
+          const closeStartScroll = titleRect.bottom + scrollY;
+          const closeEndScroll = (contactRect.top + contactRect.height * 0.5 + scrollY) - vh * 0.5;
+
+          if (scrollY >= closeStartScroll) {
+            return Math.max(0, Math.min(1, (scrollY - closeStartScroll) / Math.max(1, closeEndScroll - closeStartScroll)));
+          }
+        }
+
+        // Above #showcase (coming down from Projects): smoothly open as the MacBook enters view
+        const macStageEl = showcaseEl.querySelector('.showcase-mac-stage') || showcaseEl;
+        const rect = macStageEl.getBoundingClientRect();
+        const centerOffset = (rect.top + rect.height * 0.5) - vh * 0.5;
+        if (centerOffset <= 0) return 0;
+        const openDeadZone = Math.max(120, rect.height * 0.22);
+        const dist = Math.max(0, centerOffset - openDeadZone);
+        const openRange = Math.max(320, vh * 0.55);
+        return Math.max(0, Math.min(1, dist / openRange));
       }
 
       let lastHingeFrame = 0;
       function animateHingeOnScroll(timestamp) {
-        const perfTier = (window.getPerfTier ? window.getPerfTier() : (window.__PERF_TIER__ || 'high'));
-        if (perfTier === 'low' && introComplete && timestamp - lastHingeFrame < 32) {
-          requestAnimationFrame(animateHingeOnScroll);
-          return;
-        }
-        lastHingeFrame = timestamp;
-
         const isRevealed = document.body.classList.contains('site-revealed');
 
-        if (!introStarted && isRevealed) {
+        if (!introStarted && isRevealed && isShowcaseInView()) {
           introStarted = true;
           introStartTime = timestamp || performance.now();
         }
@@ -2008,18 +2041,38 @@ export function initMac3D() {
             }
           }
         } else {
+          // Pause le rendu 3D du Mac quand la section #showcase est hors champ
+          if (!isShowcaseInView()) {
+            requestAnimationFrame(animateHingeOnScroll);
+            return;
+          }
+
           // Site révélé et intro terminée : Scroll-driven !
           // Fermeture douce du capot + rotation verticale pour mettre le Mac à plat
           targetRotation = scrollProgress * CLOSED_ANGLE;
-          currentRotation += (targetRotation - currentRotation) * 0.22;
+          const prevRot = currentRotation;
+          currentRotation += (targetRotation - currentRotation) * 0.20;
+          let moved = Math.abs(currentRotation - prevRot) > 0.0005;
 
           if (rootModel) {
             // Rotation verticale progressive (jusqu'à -22° / -0.38 rad) pour mettre le Mac à plat
             const FLAT_ROT_X = -0.38;
             const targetRotX = scrollProgress * FLAT_ROT_X;
+            const prevRX = rootModel.rotation.x;
+            const prevRY = rootModel.rotation.y;
             rootModel.rotation.x += (targetRotX - rootModel.rotation.x) * 0.22;
             rootModel.rotation.y += (0 - rootModel.rotation.y) * 0.22;
+            if (Math.abs(rootModel.rotation.x - prevRX) > 0.0005 || Math.abs(rootModel.rotation.y - prevRY) > 0.0005) {
+              moved = true;
+            }
           }
+
+          if (moved) {
+            applyScreenRotation(currentRotation);
+          }
+          updateKeyboardAura(currentRotation);
+          requestAnimationFrame(animateHingeOnScroll);
+          return;
         }
 
         applyScreenRotation(currentRotation);

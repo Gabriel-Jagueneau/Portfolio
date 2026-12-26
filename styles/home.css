@@ -26,10 +26,10 @@ body.site-revealed #home {
     justify-content: center;
     cursor: grab;
     overflow: hidden;
-    background-color: var(--glass-bg);
-    border: 1px solid transparent;
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background-color: transparent;
+    border: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     box-shadow: none;
     will-change: opacity, filter, transform;
     pointer-events: none;
@@ -96,9 +96,6 @@ body.site-revealed #home .cards:not(.cards-hidden) .cardage {
     filter: blur(0px);
     -webkit-filter: blur(0px);
     transform: scale(1);
-    background-color: var(--glass-bg);
-    border-color: var(--glass-border);
-    box-shadow: var(--shadow-md);
     pointer-events: auto;
 }
 
@@ -178,12 +175,13 @@ body.site-revealed #home .image-zone {
 }
 
 #home {
+    position: relative;
     display: flex;
-    flex-direction: row-reverse;
+    flex-direction: row;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
     gap: clamp(24px, 4vw, 54px);
-    padding: 0 clamp(20px, 3.5vw, 50px);
+    padding: 0 clamp(28px, 7vw, 110px);
 
     & .quick-desc {
         position: relative;
@@ -337,6 +335,16 @@ body.site-revealed #home .image-zone {
         justify-content: center;
         align-items: center;
         min-width: 0;
+
+        &.hero-tree-orbit {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 52vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 40;
+        }
 
         & .cards {
             position: absolute;
