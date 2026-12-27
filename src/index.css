@@ -197,6 +197,10 @@ body::-webkit-scrollbar,
   }
 
   @media (max-width: 767px) {
+    #home {
+      padding-top: 84px !important;
+    }
+
     #showcase.showcase-section {
       display: none !important;
     }

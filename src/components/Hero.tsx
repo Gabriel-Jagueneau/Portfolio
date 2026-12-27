@@ -1,6 +1,5 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { GlassButton, GlassLayer } from '@/components/liquid-glass'
-import { SITE_GLASS_LOOK } from '@/config/glass'
 import { scrollToSection } from './Navbar'
 
 const ORBIT_CARDS = [
@@ -39,12 +38,25 @@ export function Hero() {
       el.style.filter = t <= 0.001 ? '' : `blur(${blur.toFixed(1)}px)`
       el.style.webkitFilter = t <= 0.001 ? '' : `blur(${blur.toFixed(1)}px)`
       el.style.pointerEvents = op < 0.15 ? 'none' : ''
+      el.style.visibility = op <= 0.04 ? 'hidden' : ''
+
+      // Ensure Projects & Contact Liquid Glass buttons never collide or interact with #navBar while scrolling
+      const heroActions = el.querySelector<HTMLElement>('.hero-actions')
+      if (heroActions) {
+        const navEl = document.getElementById('navBar')
+        const navBottom = navEl ? navEl.getBoundingClientRect().bottom + 8 : 76
+        const nearNav = scrollY > 12 && heroActions.getBoundingClientRect().top <= navBottom
+        const hideBtns = nearNav || op <= 0.25
+        heroActions.style.visibility = hideBtns ? 'hidden' : ''
+        heroActions.style.pointerEvents = hideBtns ? 'none' : ''
+      }
 
       if (orbitEl) {
         orbitEl.style.opacity = t <= 0.001 ? '' : op.toFixed(3)
         orbitEl.style.filter = t <= 0.001 ? '' : `blur(${(eased * 12).toFixed(1)}px)`
         orbitEl.style.webkitFilter = t <= 0.001 ? '' : `blur(${(eased * 12).toFixed(1)}px)`
         orbitEl.style.pointerEvents = op < 0.15 ? 'none' : ''
+        orbitEl.style.visibility = op <= 0.04 ? 'hidden' : ''
       }
     }
 
@@ -101,12 +113,12 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Interactive physics-based Liquid Glass orbiting cards framing the 3D tree */}
+      {/* Interactive physics-based Liquid Glass orbiting cards framing the 3D tree inside #home */}
       <div ref={orbitZoneRef} className="image-zone hero-tree-orbit">
         <div className="cards" id="cards-spinner">
           {ORBIT_CARDS.map((card, i) => (
-            <div key={i} data-glass-host="" className="card cardage rounded-[18px]">
-              <GlassLayer material="clear" surface="frosted" look={SITE_GLASS_LOOK} live swell={false} pull={false} />
+            <div key={i} data-glass-host="" data-glass-melt-source="" className="card cardage rounded-[18px]">
+              <GlassLayer material="clear" surface="hybrid" live swell={false} pull={false} />
               <div className="title relative z-10">{card.title}</div>
               <div className="body relative z-10">{card.body}</div>
               <div className="note relative z-10">{card.note}</div>

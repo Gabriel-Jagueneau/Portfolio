@@ -4497,7 +4497,39 @@ export function initWebGLTree(onComplete, options = {}) {
           mergedGeo.setAttribute('position', new THREE.BufferAttribute(mergedPos, 3));
           mergedGeo.setAttribute('normal', new THREE.BufferAttribute(mergedNorm, 3));
           mergedGeo.setAttribute('uv', new THREE.BufferAttribute(mergedUv, 2));
-          const mergedBranchMesh = new THREE.Mesh(mergedGeo, trunkMat);
+          const mergedBranchMat = trunkMat.clone();
+          // Preserve GPU snow accumulation cap on upward-facing branch surfaces in winter (0 extra draw calls)
+          mergedBranchMat.onBeforeCompile = (shader) => {
+            shader.uniforms.uBranchSnow = branchSnowUniforms.uBranchSnow;
+            shader.vertexShader = shader.vertexShader
+              .replace(
+                '#include <common>',
+                `#include <common>
+                varying vec3 vBarkWorldNormal;`
+              )
+              .replace(
+                '#include <worldpos_vertex>',
+                `#include <worldpos_vertex>
+                vBarkWorldNormal = normalize(mat3(modelMatrix) * objectNormal);`
+              );
+            shader.fragmentShader = shader.fragmentShader
+              .replace(
+                '#include <common>',
+                `#include <common>
+                uniform float uBranchSnow;
+                varying vec3 vBarkWorldNormal;`
+              )
+              .replace(
+                '#include <color_fragment>',
+                `#include <color_fragment>
+                if (uBranchSnow > 0.001) {
+                  float _snowUp = smoothstep(0.28, 0.72, vBarkWorldNormal.y);
+                  float _snowMask = clamp(_snowUp * uBranchSnow * 1.15, 0.0, 0.96);
+                  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.90, 0.94, 0.98), _snowMask);
+                }`
+              );
+          };
+          const mergedBranchMesh = new THREE.Mesh(mergedGeo, mergedBranchMat);
           mergedBranchMesh.castShadow = true;
           mergedBranchMesh.receiveShadow = true;
           treeGroup.add(mergedBranchMesh);

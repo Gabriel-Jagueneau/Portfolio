@@ -726,6 +726,11 @@ export const COHESION = {
   reachMin: 2,
   reachMax: 6,
   /**
+   * Approved portfolio extension: reach (px) when an opted-in dragged glass (`data-glass-dragging`)
+   * approaches a target glass (`button: true`, `data-glass-melt-target`, or inside `#navBar` / `.hero-actions`).
+   */
+  dragReach: 42,
+  /**
    * How much of the light of a press on one glass runs on into a glass it has melted into, once
    * the bridge between them has some body (0 = none: each keeps its own light; 1 = all of it, as
    * one body). Short of that, the light crosses only where the two meet.
@@ -1832,7 +1837,7 @@ void main() {
   float cover = 1.0;
 #ifdef NEAR
   if (uNearCount > 0.0) {
-    float fade = 4.0 * uCssPx;
+    float fade = 10.0 * uCssPx;
     for (int i = 0; i < 4; i++) {
       if (float(i) >= uNearCount) break;
       float s = mine - nearD[i];
@@ -2005,6 +2010,21 @@ void main() {
       float white = uLight.w > 0.0 ? uLight.w * max(1.0 - length(local - uLight.xy) / max(uLight.z, 1e-3), 0.0) : 0.0;
       if (uNearCount > 0.0) white = white * ownLight + lightNear;
       face = mix(face, vec3(1.0), min(white, 1.0));
+#ifdef NEAR
+      if (uNearCount > 0.0) {
+        vec3 sumFace = face;
+        float sumW = 1.0;
+        for (int i = 0; i < 4; i++) {
+          if (float(i) >= uNearCount) break;
+          float t = nearT[i];
+          float w = t / max(1.0 - t, 1e-4);
+          vec3 nearCol = uNearLook[i].y > 0.5 ? mix(face, uNearTint[i].rgb, uNearTint[i].a) : uNearTint[i].rgb;
+          sumFace += w * nearCol;
+          sumW += w;
+        }
+        face = sumFace / sumW;
+      }
+#endif
 #ifdef LIT
       if (!blends) {
         outColor = mix(outsideCol, vec4(clamp(face, 0.0, 1.0), 1.0), mask * cover);
@@ -3778,8 +3798,31 @@ function createEngine(): GlassEngine | null {
   }
   /** The dialog a button is in, if any. */
   const dialogOf = (it: Melt) => (it.dialog === undefined ? (it.dialog = it.host.closest('dialog, [role="dialog"], [role="alertdialog"]')) : it.dialog)
-  /** A host's own z-index (0 when it has none): read for the glasses that melt only, two a pair. */
-  const stackOf = (host: Element) => Number.parseInt(getComputedStyle(host).zIndex) || 0
+  /** Effective stacking-context z-index (walks positioned ancestors so `#navBar` z-10000 beats a dragged card z-60). */
+  const stackOf = (host: Element) => {
+    let el: Element | null = host
+    let maxZ = 0
+    while (el && el !== document.documentElement) {
+      const cs = getComputedStyle(el)
+      if (cs.position !== 'static' && cs.zIndex !== 'auto') {
+        const z = Number.parseInt(cs.zIndex, 10)
+        if (!Number.isNaN(z) && z > maxZ) maxZ = z
+      }
+      el = el.parentElement
+    }
+    return maxZ
+  }
+  const isDragMelter = (host: Element | null | undefined) => !!host && host.hasAttribute('data-glass-dragging')
+  const isMeltTarget = (v: GlassView, host: Element | null | undefined) => {
+    if (v.button === true) return true
+    if (!host) return false
+    return host.hasAttribute('data-glass-melt-target') || !!host.closest('#navBar, .hero-actions')
+  }
+  const isMeltParticipant = (v: GlassView) => {
+    if (v.button === true) return true
+    const h = hostOf(v)
+    return !!h && (h.hasAttribute('data-glass-melt-source') || h.hasAttribute('data-glass-melt-target') || !!h.closest('#navBar, .hero-actions'))
+  }
   /**
    * What glass `a` takes for its neighbour `b` (see uNear… in FRAGMENT), in a's design units, at
    * bridge softness `k` (screen px), the two `join`ed this much (0 = apart, 1 = one body for the light).
@@ -3820,7 +3863,7 @@ function createEngine(): GlassEngine | null {
     const pool: Melt[] = []
     const showing = new Set<GlassView>()
     for (const v of views) {
-      if (v.button !== true || !v.visible) continue
+      if (!isMeltParticipant(v) || !v.visible) continue
       showing.add(v)
       let m = lensOf.get(v)
       if (m === undefined) lensOf.set(v, (m = v.lens(false)))
@@ -3832,17 +3875,23 @@ function createEngine(): GlassEngine | null {
     const regrouped = new Set<GlassView>()
     const melted = new Set<GlassView>()
     for (const a of pool) {
+      const aDrag = isDragMelter(a.host)
       const found: { b: Melt; gap: number; k: number; join: number }[] = []
       for (const b of pool) {
         if (b === a) continue
-        const soft = cohesionSoftness(Math.min(a.rest, b.rest))
+        const bDrag = isDragMelter(b.host)
+        const pairIsDrag = aDrag !== bDrag && ((aDrag && isMeltTarget(b.v, b.host)) || (bDrag && isMeltTarget(a.v, a.host)))
+        // Non-drag pairs keep the exact original button-only cohesion rule and tight reach.
+        if (!pairIsDrag && (a.v.button !== true || b.v.button !== true)) continue
+        const baseSoft = cohesionSoftness(Math.min(a.rest, b.rest))
+        const soft = pairIsDrag ? Math.max(baseSoft, COHESION.dragReach) : baseSoft
         if (soft <= 0) continue
         const gap = Math.max(Math.abs(b.x - a.x) - a.hx - b.hx, Math.abs(b.y - a.y) - a.hy - b.hy)
         // (Most pairs of a page are nowhere near each other: the page is asked about the others only.)
         if (gap >= Math.max(soft, NEARBY)) continue
         // Buttons behind a dialog can share its screen coordinates, but not its glass.
         if (dialogOf(a) !== dialogOf(b) || a.host.contains(b.host) || b.host.contains(a.host)) continue
-        if (gap < NEARBY) {
+        if (gap < Math.max(soft, NEARBY)) {
           const need = needOf(a.m, true, false)
           if (!nearby.has(need)) {
             nearby.add(need)
@@ -3853,7 +3902,7 @@ function createEngine(): GlassEngine | null {
         const k = soft * (1 - smooth(0.5, 1, gap / soft))
         // Joined from the moment the bridge forms (half of `soft` apart), fully once it has some body
         // (a quarter of `soft` apart); for the light, by as much as COHESION.light lets it run on.
-        if (k > 0.05) found.push({ b, gap, k, join: (1 - smooth(soft / 4, soft / 2, gap)) * clamp(COHESION.light) })
+        if (k > 0.05) found.push({ b, gap, k, join: (1 - smooth(soft / 4, soft / 2, gap)) * clamp(pairIsDrag ? 0.32 : COHESION.light) })
       }
       found.sort((p, q) => p.gap - q.gap)
       // (One that waits for its first drawing waits for a program that has this too.)
@@ -3907,7 +3956,7 @@ function createEngine(): GlassEngine | null {
     const r = m.refraction
     if (!r?.part || skip || r.tab || (r.blur ?? 0) > 0 || (r.radial ?? 0) > 0 || (r.bezel && r.bezel.depth > 0) || r.magnify <= -1) return null
     if (m.blob || (m.droplet && m.droplet.r > 0) || m.droplets?.length) return null
-    if (v.button === true && COHESION.on && nears.get(v)?.length) return null
+    if (isMeltParticipant(v) && COHESION.on && nears.get(v)?.length) return null
     const unit = m.unit
     const s = r.magnify >= 0 ? 1 : 1 / (1 + r.magnify)
     const hx = Math.max(m.hx, unit / 2) + 2
@@ -4099,7 +4148,7 @@ function createEngine(): GlassEngine | null {
       return wake()
     }
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    if (released.has(v) && waitsOn(v, needOf(m, v.button === true && !!nears.get(v)?.length, passOf(m, dpr) > 0))) return
+    if (released.has(v) && waitsOn(v, needOf(m, isMeltParticipant(v) && !!nears.get(v)?.length, passOf(m, dpr) > 0))) return
     // The canvas's box is written only when it changes.
     const box = `${m.left}|${m.top}|${m.width}|${m.height}`
     if (box !== on.box) {
@@ -4462,7 +4511,7 @@ function createEngine(): GlassEngine | null {
     if (light) set('uLight', light[0] / unit, light[1] / unit, light[2] / unit, light[3])
     else set('uLight', 0, 0, 1, 0)
     // The glass it melts into (COHESION), as its shader takes them (see uNear in FRAGMENT).
-    const near = v.button === true && COHESION.on ? nears.get(v) : undefined
+    const near = isMeltParticipant(v) && COHESION.on ? nears.get(v) : undefined
     const count = near ? Math.min(NEAR, near.length / NEAR_VALUES) : 0
     set('uNearCount', count)
     if (count) set('uNearFade', Math.max(0.01, COHESION.lightFade))
@@ -4682,7 +4731,7 @@ function createEngine(): GlassEngine | null {
       const flashing = stepFlash(v, dt, still)
       const glowing = lit || flashing
       if (moving || glowing) running = busy = true
-      const melts = melting && v.button === true
+      const melts = melting && isMeltParticipant(v)
       if (melts && v.visible !== shownButtons.has(v)) regroup = true
       // Its picture of the surroundings is on its way to the next (MIRROR.fade): it is drawn on
       // this frame too, and puts itself back for as long as that lasts. (Glass out of sight is

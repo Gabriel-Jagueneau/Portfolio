@@ -47,6 +47,7 @@ import { isValidElement, useEffect, useLayoutEffect, useRef, useState, useSyncEx
 import { drawAround, drawDom, isSame, noting, type Seen } from './dom-snapshot'
 import {
   BUD,
+  COHESION,
   DESIGN_HEIGHT,
   PULL,
   SPRINGS,
@@ -1034,7 +1035,14 @@ export function GlassLayer({
         // every frame of a pull would be painted from scratch each time.
         const most = stretchRoom > 0 ? stretchRoom : px === 1 && py === 1 ? 0 : Math.max(w, h) <= PULL.smallUntil ? PULL.smallStretchMax : PULL.stretchMax
         // A button also keeps room for its side of a bridge to glass it melts into (COHESION).
-        const melt = swell ? Math.ceil(cohesionSoftness(h) / 4) + 3 : 0
+        const isDragMeltParticipant =
+          host.hasAttribute('data-glass-melt-source') ||
+          host.hasAttribute('data-glass-melt-target') ||
+          !!host.closest('#navBar, .hero-actions')
+        const melt = Math.max(
+          swell ? Math.ceil(cohesionSoftness(h) / 4) + 3 : 0,
+          isDragMeltParticipant ? Math.ceil(COHESION.dragReach / 2) + 4 : 0,
+        )
         // A drop shadow tuned softer or further than the kit's own (GlassOptics) needs more room
         // below and beside the glass; the kit's own keeps the room it always had.
         const tuned = tuneRef.current.optics

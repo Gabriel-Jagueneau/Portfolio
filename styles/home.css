@@ -25,7 +25,7 @@ body.site-revealed #home {
     flex-direction: column;
     justify-content: center;
     cursor: grab;
-    overflow: hidden;
+    overflow: visible;
     background-color: transparent;
     border: none;
     backdrop-filter: none;
@@ -343,7 +343,11 @@ body.site-revealed #home .image-zone {
             width: 52vw;
             height: 100vh;
             pointer-events: none;
-            z-index: 40;
+            z-index: 12;
+        }
+
+        &.hero-tree-orbit.is-dragging-any {
+            z-index: 60;
         }
 
         & .cards {

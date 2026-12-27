@@ -443,6 +443,10 @@ allCards.forEach((el, i) => {
     b.dragVx = 0;
     b.dragVy = 0;
     b.dragHistory = [];
+    if (zone) zone.classList.add('is-dragging-any');
+    el.setAttribute('data-glass-dragging', '');
+    el.style.zIndex = '60';
+    el.dispatchEvent(new Event('glass-measure'));
 
     function onMouseMove(e) {
       const newX = e.clientX - offsetX;
@@ -466,6 +470,8 @@ allCards.forEach((el, i) => {
         bd.el.style.left = (bd.x - bd.w * 0.5) + "px";
         bd.el.style.top = (bd.y - bd.h * 0.5) + "px";
       }
+      // Keep the dragged Liquid Glass card's refraction tightly synced to elements underneath
+      el.dispatchEvent(new Event('glass-measure'));
     }
 
     function onMouseUp() {
@@ -494,6 +500,10 @@ allCards.forEach((el, i) => {
       b.dragHistory = [];
       b.dragVx = 0;
       b.dragVy = 0;
+      el.style.zIndex = '';
+      el.removeAttribute('data-glass-dragging');
+      el.dispatchEvent(new Event('glass-measure'));
+      if (zone && !bodies.some((bd) => bd.dragging)) zone.classList.remove('is-dragging-any');
     }
 
     document.addEventListener('mousemove', onMouseMove);
