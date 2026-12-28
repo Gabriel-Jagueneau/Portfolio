@@ -343,7 +343,7 @@ body.site-revealed #home .image-zone {
             width: 52vw;
             height: 100vh;
             pointer-events: none;
-            z-index: 12;
+            z-index: 30;
         }
 
         &.hero-tree-orbit.is-dragging-any {

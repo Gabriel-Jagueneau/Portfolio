@@ -100,6 +100,7 @@ export function initializeOrbits() {
     const b = {
       el,
       dragging: false,
+      coasting: false,
 
       // Orbit
       angle,
@@ -392,6 +393,18 @@ function physicsLoop() {
     // Integrate position
     b.x += b.vx;
     b.y += b.vy;
+
+    // Keep Liquid Glass COHESION melt active while a released card coasts back past Hero/Navbar
+    if (b.coasting) {
+      const distToOrbit = Math.hypot(orbitX - b.x, orbitY - b.y);
+      if (Math.hypot(b.vx, b.vy) < 0.35 && distToOrbit < 12) {
+        b.coasting = false;
+        b.el.style.zIndex = '';
+        b.el.removeAttribute('data-glass-dragging');
+        b.el.dispatchEvent(new Event('glass-measure'));
+        if (zone && !bodies.some((bd) => bd.dragging || bd.coasting)) zone.classList.remove('is-dragging-any');
+      }
+    }
   }
 
   // ── Repulsion field (pre-contact subtle force)
@@ -407,6 +420,9 @@ function physicsLoop() {
   for (const b of bodies) {
     b.el.style.left = (b.x - b.w * 0.5) + "px";
     b.el.style.top = (b.y - b.h * 0.5) + "px";
+    if (b.coasting) {
+      b.el.dispatchEvent(new Event('glass-measure'));
+    }
   }
 
   rafId = requestAnimationFrame(physicsLoop);
@@ -440,6 +456,7 @@ allCards.forEach((el, i) => {
     const offsetY = e.clientY - el.offsetTop - b.h * 0.5;
 
     b.dragging = true;
+    b.coasting = false;
     b.dragVx = 0;
     b.dragVy = 0;
     b.dragHistory = [];
@@ -497,13 +514,11 @@ allCards.forEach((el, i) => {
       b.angle = Math.atan2(dy, dx);
 
       b.dragging = false;
+      b.coasting = true;
       b.dragHistory = [];
       b.dragVx = 0;
       b.dragVy = 0;
-      el.style.zIndex = '';
-      el.removeAttribute('data-glass-dragging');
       el.dispatchEvent(new Event('glass-measure'));
-      if (zone && !bodies.some((bd) => bd.dragging)) zone.classList.remove('is-dragging-any');
     }
 
     document.addEventListener('mousemove', onMouseMove);

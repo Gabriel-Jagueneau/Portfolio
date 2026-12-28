@@ -3,18 +3,21 @@
 #footer.site-footer {
     position: relative;
     width: 100vw;
-    padding: 120px clamp(24px, 6vw, 80px) 0;
-    margin-top: 96px;
+    padding: 300px clamp(24px, 6vw, 80px) 0;
+    margin-top: -60px;
     background: linear-gradient(180deg,
-            rgba(25, 25, 25, 0) 0%,
-            rgba(18, 18, 20, 0.55) 18%,
-            rgba(15, 15, 17, 0.96) 36%,
+            rgba(14, 14, 16, 0) 0px,
+            rgba(14, 14, 16, 0.14) 75px,
+            rgba(14, 14, 16, 0.48) 155px,
+            rgba(14, 14, 16, 0.85) 235px,
+            rgb(14, 14, 16) 295px,
             rgb(14, 14, 16) 100%);
     overflow: hidden;
     z-index: 11;
     display: flex;
     flex-direction: column;
     align-items: center;
+    pointer-events: none;
 }
 
 #footer .footer-inner {
@@ -25,6 +28,7 @@
     display: flex;
     flex-direction: column;
     gap: 48px;
+    pointer-events: auto;
 }
 
 #footer .footer-grid {
@@ -229,30 +233,19 @@
     white-space: nowrap;
     padding: 0 0.06em;
     color: transparent;
-    background-image: linear-gradient(110deg,
-            rgba(255, 255, 255, 0.045) 0%,
-            rgba(255, 255, 255, 0.045) 40%,
-            rgba(255, 255, 255, 0.095) 50%,
-            rgba(255, 255, 255, 0.045) 60%,
-            rgba(255, 255, 255, 0.045) 100%);
-    background-size: 260% 100%;
+    background-image: linear-gradient(180deg,
+            rgba(255, 255, 255, 0.055) 0%,
+            rgba(255, 255, 255, 0.028) 42%,
+            rgba(255, 255, 255, 0.006) 82%,
+            rgba(255, 255, 255, 0) 100%);
     background-clip: text;
     -webkit-background-clip: text;
-    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.90) 0%, rgba(0, 0, 0, 0.30) 72%, transparent 100%);
-    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.90) 0%, rgba(0, 0, 0, 0.30) 72%, transparent 100%);
+    -webkit-text-fill-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: geometricPrecision;
     transform: translateY(22%);
-    animation: footer-watermark-shimmer 11s ease-in-out infinite;
     padding-bottom: 0;
-}
-
-@keyframes footer-watermark-shimmer {
-    0% {
-        background-position: 120% 0;
-    }
-
-    100% {
-        background-position: -40% 0;
-    }
 }
 
 #screen-contour {
@@ -275,7 +268,15 @@
 
 @media (max-width: 720px) {
     #footer.site-footer {
-        padding: 56px 22px 0;
+        padding: 200px 22px 0;
+        margin-top: -40px;
+        background: linear-gradient(180deg,
+                rgba(14, 14, 16, 0) 0px,
+                rgba(14, 14, 16, 0.16) 50px,
+                rgba(14, 14, 16, 0.52) 105px,
+                rgba(14, 14, 16, 0.88) 160px,
+                rgb(14, 14, 16) 198px,
+                rgb(14, 14, 16) 100%);
     }
 
     #footer .footer-grid {
@@ -285,11 +286,5 @@
 
     #footer .footer-brand {
         grid-column: 1 / -1;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    #footer .footer-watermark span {
-        animation: none;
     }
 }

@@ -485,8 +485,6 @@ body.perf-potato * {
     -webkit-backdrop-filter: none !important;
 }
 
-html.perf-potato header#navBar,
-html.perf-potato .card,
 html.perf-potato #nav-show,
 html.perf-potato .macos-container nav.top-bar,
 html.perf-potato .mac-app-window,
@@ -515,8 +513,6 @@ html.perf-potato #home .hero-btn-stagger {
 }
 
 /* ── LOW TIER ── */
-html.perf-low header#navBar,
-html.perf-low .card,
 html.perf-low #nav-show,
 html.perf-low .macos-container nav.top-bar {
     backdrop-filter: blur(6px) !important;
@@ -530,12 +526,6 @@ html.perf-low body.site-revealed .webgl-tree-canvas {
 }
 
 /* ── MEDIUM TIER ── */
-html.perf-medium header#navBar,
-html.perf-medium .card {
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
-}
-
 html.perf-medium body.site-revealed .webgl-tree-canvas {
     opacity: 1 !important;
     filter: none !important;
